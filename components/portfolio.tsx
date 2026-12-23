@@ -26,7 +26,26 @@ const education = [
   { period: "2023 - 2025", title: "Pursued B.Tech in Information Technology", place: "JMIT, Haryana", detail: "Completed foundational coursework in programming and computer science principles.", icon: "🏫" },
   { period: "2022 - 2023", title: "12th Grade (Science)", place: "CBSE Board, India", detail: "English, Physics, Chemistry, Maths, and Physical Education", icon: "✓" },
 ];
-function SocialLinks() { return <div className="social-row" aria-label="Social links"><a className="social-link" href="https://github.com/anshuchaudhary012" target="_blank" rel="noreferrer"><span className="social-icon" aria-hidden="true">GH</span> GitHub ↗</a><a className="social-link" href="https://www.linkedin.com/in/anshu-chaudhary-98189225b/" target="_blank" rel="noreferrer"><span className="social-icon social-in" aria-hidden="true">in</span> LinkedIn ↗</a><a className="social-link" href="https://www.instagram.com/anshuchaudhary012" target="_blank" rel="noreferrer"><span className="social-icon" aria-hidden="true">IG</span> Instagram ↗</a><a className="social-link" href="mailto:anshukohar12@gmail.com"><span className="social-icon social-mail" aria-hidden="true">✉</span> Email ↗</a></div>; }
+function SocialLinks() {
+  return <div className="social-row" aria-label="Social links">
+    <a className="social-link" href="https://github.com/anshuchaudhary012" target="_blank" rel="noreferrer">
+      <svg className="social-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.67-3.76-1.32-3.76-1.32-.5-1.29-1.23-1.63-1.23-1.63-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15.99 1.7 2.6 1.21 3.23.93.1-.72.39-1.21.7-1.49-2.48-.28-5.09-1.24-5.09-5.52 0-1.22.44-2.21 1.15-2.99-.12-.28-.5-1.42.11-2.95 0 0 .94-.3 3.05 1.14a10.6 10.6 0 0 1 5.55 0c2.11-1.44 3.05-1.14 3.05-1.14.61 1.53.23 2.67.11 2.95.72.78 1.15 1.77 1.15 2.99 0 4.29-2.61 5.23-5.1 5.51.4.35.75 1.03.75 2.08v3.07c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z" /></svg>
+      GitHub <span aria-hidden="true">↗</span>
+    </a>
+    <a className="social-link" href="https://www.linkedin.com/in/anshu-chaudhary-98189225b/" target="_blank" rel="noreferrer">
+      <svg className="social-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 3.4a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4ZM3.3 9.4h3.8v11.3H3.3V9.4Zm6.2 0h3.6v1.55h.05a3.95 3.95 0 0 1 3.55-1.95c3.8 0 4.5 2.5 4.5 5.75v5.95h-3.8v-5.27c0-1.26-.02-2.88-1.76-2.88-1.76 0-2.03 1.37-2.03 2.79v5.36H9.5V9.4Z" /></svg>
+      LinkedIn <span aria-hidden="true">↗</span>
+    </a>
+    <a className="social-link" href="https://www.instagram.com/anshuchaudhary012" target="_blank" rel="noreferrer">
+      <svg className="social-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 2.5h9.6a4.7 4.7 0 0 1 4.7 4.7v9.6a4.7 4.7 0 0 1-4.7 4.7H7.2a4.7 4.7 0 0 1-4.7-4.7V7.2a4.7 4.7 0 0 1 4.7-4.7Zm0 1.8a2.9 2.9 0 0 0-2.9 2.9v9.6a2.9 2.9 0 0 0 2.9 2.9h9.6a2.9 2.9 0 0 0 2.9-2.9V7.2a2.9 2.9 0 0 0-2.9-2.9H7.2Zm4.8 2.8a4.9 4.9 0 1 1 0 9.8 4.9 4.9 0 0 1 0-9.8Zm0 1.8a3.1 3.1 0 1 0 0 6.2 3.1 3.1 0 0 0 0-6.2Zm5.1-2.7a1.15 1.15 0 1 1 0 2.3 1.15 1.15 0 0 1 0-2.3Z" /></svg>
+      Instagram <span aria-hidden="true">↗</span>
+    </a>
+    <a className="social-link" href="mailto:anshukohar12@gmail.com">
+      <svg className="social-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.2 5.2h17.6A1.2 1.2 0 0 1 22 6.4v11.2a1.2 1.2 0 0 1-1.2 1.2H3.2A1.2 1.2 0 0 1 2 17.6V6.4a1.2 1.2 0 0 1 1.2-1.2Zm.6 2.1 8.2 6.1 8.2-6.1V7l-8.2 6.1L3.8 7v.3Zm0 10h16.4V9.5L12 15.6 3.8 9.5v7.8Z" /></svg>
+      Email <span aria-hidden="true">↗</span>
+    </a>
+  </div>;
+}
 
 export default function Portfolio() {
   const [menuOpen, setMenuOpen] = useState(false);

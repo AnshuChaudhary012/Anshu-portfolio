@@ -4,6 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:safe": "powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/dev-start.ps1",
+    "dev:clean": "powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/dev-start.ps1 -Clean",
+    "dev:stop": "powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/dev-stop.ps1",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"

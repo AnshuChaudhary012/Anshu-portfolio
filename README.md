@@ -7,7 +7,23 @@ A beginner-friendly personal portfolio built with the Next.js App Router, Tailwi
 1. Install Node.js 20.9 or later.
 2. Open a terminal in this folder and run `npm install`.
 3. Copy `.env.example` to `.env.local` and fill in the SMTP settings and destination email. Keep `.env.local` private.
-4. Run `npm run dev`, then open http://localhost:3000.
+4. Run `npm run dev` (or on Windows PowerShell, `npm.cmd run dev`), then open http://localhost:3000.
+
+### Start and stop the dev server cleanly
+
+- **Recommended start (foreground, checks port conflicts first):**
+  ```powershell
+  powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\dev-start.ps1
+  ```
+  *(Optional flags: `-Port 3001` to use a different port, `-Clean` to clear `.next` cache before starting.)*
+- **Stop cleanly:** press **`Ctrl+C`** in the server terminal, **or** run the project-scoped stop script from another terminal:
+  ```powershell
+  powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\dev-stop.ps1
+  ```
+  This script checks process ownership and only terminates this project's `node.exe` process tree on the specified port—it never kills unrelated Node.js, Antigravity, or VS Code processes.
+- **npm script shortcuts:** `npm.cmd run dev:safe`, `npm.cmd run dev:clean`, and `npm.cmd run dev:stop`.
+- **Caching & service workers:** This portfolio does not use a service worker or PWA. In development mode only, `next.config.ts` sends `Cache-Control: no-store, must-revalidate`, and `/sw.js` returns a self-unregistering cleanup script to remove any stale service worker previously registered on `http://localhost:3000/` (for example `localtunes-cache-v1`). In production, `/sw.js` returns `404`.
+- **Reusable Windows 11 workflow:** See [docs/WINDOWS-DEV-WORKFLOW.md](docs/WINDOWS-DEV-WORKFLOW.md).
 
 The contact form validates fields in the browser and again on the server. The API route uses the SMTP settings in `.env.local`; it does not send mail until those values are configured. The hidden `website` field is a basic spam honeypot.
 
