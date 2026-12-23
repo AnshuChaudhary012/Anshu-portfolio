@@ -3,11 +3,28 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { Moon, Sun } from "lucide-react";
+import { LuColumns3, LuLayoutGrid, LuMonitorSmartphone } from "react-icons/lu";
+import {
+  SiCss,
+  SiGit,
+  SiGithub,
+  SiHtml5,
+  SiJavascript,
+  SiNextdotjs,
+  SiReact,
+  SiTailwindcss,
+  SiVercel,
+  SiWhatsapp,
+} from "react-icons/si";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
+
+const WHATSAPP_URL =
+  "https://wa.me/918708991980?text=" +
+  encodeURIComponent("Hi Anshu, I saw your portfolio and want to discuss a website.");
 
 const THEME_EVENT = "anshu-theme-change";
 
@@ -37,13 +54,34 @@ const projects = [
   { title: "Portfolio Site", description: "A personal portfolio with light and dark modes, responsive layouts, subtle motion, and interactive navigation.", image: "/project-portfolio.png", alt: "Anshu's portfolio website preview", tags: ["HTML", "CSS", "JavaScript"], demo: "https://anshuchaudharyportfolio.netlify.app/", repo: "https://github.com/anshuchaudhary012/Portfolio_website" },
   { title: "Cafe Delight", description: "A responsive café website with a menu, table booking, opening hours, and light/dark mode.", image: "/project-cafe-delight.png", alt: "Cafe Delight website preview", tags: ["React", "Tailwind", "Responsive"], demo: "https://cafecafedelight.netlify.app/", repo: "https://github.com/AnshuChaudhary012/Cafe-Delight" },
 ];
-const skills = [
-  { name: "HTML5", icon: "5", detail: "Semantic markup, accessibility" },
-  { name: "CSS3", icon: "3", detail: "Flexbox, Grid, animations" },
-  { name: "JavaScript", icon: "JS", detail: "ES6+, DOM manipulation" },
-  { name: "React", icon: "⚛", detail: "Hooks, reusable components" },
-  { name: "Git", icon: "G", detail: "Version control, GitHub" },
-  { name: "Responsive Design", icon: "↔", detail: "Mobile-first approach" },
+const skillGroups = [
+  {
+    title: "Frontend",
+    items: [
+      { name: "HTML5", icon: SiHtml5 },
+      { name: "CSS3", icon: SiCss },
+      { name: "JavaScript", icon: SiJavascript },
+      { name: "React", icon: SiReact },
+      { name: "Next.js", icon: SiNextdotjs },
+    ],
+  },
+  {
+    title: "Styling",
+    items: [
+      { name: "Tailwind CSS", icon: SiTailwindcss },
+      { name: "Flexbox", icon: LuColumns3 },
+      { name: "Grid", icon: LuLayoutGrid },
+      { name: "Responsive Design", icon: LuMonitorSmartphone },
+    ],
+  },
+  {
+    title: "Tools",
+    items: [
+      { name: "Git", icon: SiGit },
+      { name: "GitHub", icon: SiGithub },
+      { name: "Vercel", icon: SiVercel },
+    ],
+  },
 ];
 const education = [
   { period: "2025 - 2028", title: "BCA (Bachelor of Computer Applications)", place: "Indira Gandhi National Open University", detail: "Key courses: Web Development, Data Structures, Database Management", icon: "🎓" },
@@ -140,7 +178,7 @@ export default function Portfolio() {
       <section className="section" id="projects" aria-labelledby="projects-title"><div className="section-heading"><h2 id="projects-title">Selected projects</h2><p>A few things I’ve been learning and building.</p></div>
         <div className="project-grid">{projects.map(project => <article className="project-card" key={project.title}><Image className="project-image" src={project.image} width={640} height={360} alt={project.alt} /><div className="project-content"><h3>{project.title}</h3><p>{project.description}</p><div className="tag-row">{project.tags.map(tag => <span className="tag" key={tag}>{tag}</span>)}</div><div className="project-links"><a href={project.demo} target="_blank" rel="noreferrer">Live demo ↗</a><a href={project.repo} target="_blank" rel="noreferrer">GitHub ↗</a></div></div></article>)}</div>
       </section>
-      <section className="section" id="skills" aria-labelledby="skills-title"><div className="section-heading"><h2 id="skills-title">My skills</h2><p>The technologies and principles I’ve been working with recently.</p></div><div className="skills-grid">{skills.map(skill => <article className="skill-card" key={skill.name}><span className="skill-icon" aria-hidden="true">{skill.icon}</span><h3>{skill.name}</h3><p>{skill.detail}</p></article>)}</div></section>
+      <section className="section" id="skills" aria-labelledby="skills-title"><div className="section-heading"><h2 id="skills-title">My skills</h2><p>The technologies and principles I’ve been working with recently.</p></div><div className="skills-grid">{skillGroups.map(group => <article className="skill-card" key={group.title}><h3>{group.title}</h3><ul className="skill-pills">{group.items.map(({ name, icon: Icon }) => <li className="skill-pill" key={name}><Icon className="skill-pill-icon" aria-hidden="true" /><span>{name}</span></li>)}</ul></article>)}</div></section>
       <section className="section" id="pricing" aria-labelledby="pricing-title"><div className="section-heading"><h2 id="pricing-title">Pricing</h2><p>Starting points for your next website or web application.</p></div><div className="pricing-grid">{pricing.map(item => <article className={`pricing-card${item.highlight ? " pricing-card-highlight" : ""}`} key={item.title}>{item.highlight && <span className="pricing-badge">Most popular</span>}<h3>{item.title}</h3><p className="pricing-from">From</p><p className="pricing-price">{item.price}</p><p className="pricing-description">{item.description}</p><ul className="pricing-features">{item.features.map(feature => <li key={feature}><span aria-hidden="true">✓</span>{feature}</li>)}</ul><a className="button button-primary pricing-button" href="#contact">Get in touch</a></article>)}</div></section>
       <section className="section" id="about" aria-labelledby="about-title"><div className="about-panel"><div className="section-heading"><h2 id="about-title">A little about me</h2></div><p>I’m a front-end developer from Hisar, Haryana, focused on modern, responsive interfaces. I enjoy learning React, solving problems, and turning ideas into real web experiences. I’m actively looking for front-end development internships and am open to relocation.</p><div className="about-details"><span>📍 Hisar, Haryana</span><span>✉ anshukohar12@gmail.com</span><span>☎ +91 8708991980</span></div><div className="about-education"><div className="section-heading"><h3 id="education-title">Education</h3><p>My academic journey.</p></div><div className="education-grid">{education.map(item => <article className="education-card" key={item.title}><span className="education-icon" aria-hidden="true">{item.icon}</span><div><span className="education-period">{item.period}</span><h3>{item.title}</h3><p className="education-place">{item.place}</p><p>{item.detail}</p></div></article>)}</div></div></div></section>
       <section className="section" id="contact" aria-labelledby="contact-title"><div className="section-heading"><h2 id="contact-title">Let’s connect</h2><p>Have an opportunity or just want to say hello? Send me a message.</p></div>
@@ -149,7 +187,7 @@ export default function Portfolio() {
           <label className="field">Email<input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
           <label className="field field-message">Message<textarea name="message" required minLength={10} maxLength={4000} /></label>
           <label className="trap-field" aria-hidden="true">Leave this field empty<input name="website" tabIndex={-1} autoComplete="off" /></label>
-        </div><button className="button button-primary" type="submit" disabled={sending}>{sending ? "Sending…" : "Send message"}</button><p className={`form-status${statusError ? " error" : ""}`} role="status" aria-live="polite">{status}</p></form>
+        </div><div className="contact-actions"><button className="button button-primary" type="submit" disabled={sending}>{sending ? "Sending…" : "Send message"}</button><a className="button" href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer"><SiWhatsapp size={17} aria-hidden="true" />Chat on WhatsApp</a></div><p className={`form-status${statusError ? " error" : ""}`} role="status" aria-live="polite">{status}</p></form>
           <aside className="contact-aside"><h3>Find me online</h3><p>I’d be happy to hear from you.</p><SocialLinks /></aside></div>
       </section>
       <footer className="footer"><span>© {new Date().getFullYear()} Anshu Chaudhary</span><div className="footer-links"><a href="https://github.com/anshuchaudhary012" target="_blank" rel="noreferrer">GitHub</a><a href="https://www.linkedin.com/in/anshu-chaudhary-98189225b/" target="_blank" rel="noreferrer">LinkedIn</a><a href="https://www.instagram.com/anshuchaudhary012" target="_blank" rel="noreferrer">Instagram</a><a href="mailto:anshukohar12@gmail.com">Email</a></div></footer>

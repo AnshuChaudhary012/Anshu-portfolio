@@ -25,7 +25,6 @@
 }
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 100px;
 }
 body {
   margin: 0;
@@ -140,6 +139,7 @@ a {
   cursor: pointer;
 }
 .hero {
+  scroll-margin-top: 112px;
   display: grid;
   grid-template-columns: 1.2fr 0.8fr;
   align-items: center;
@@ -268,9 +268,11 @@ h1 {
 }
 .section {
   padding-top: 90px;
+  scroll-margin-top: 24px;
 }
 .section-heading {
   margin-bottom: 28px;
+  scroll-margin-top: 112px;
 }
 .section-heading h2 {
   margin: 0 0 9px;
@@ -376,16 +378,14 @@ h1 {
 .skills-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
+  gap: 20px;
 }
 .skill-card {
-  min-height: 178px;
-  padding: 24px 20px;
+  padding: 24px 22px;
   border: 1px solid #e2eaf5;
   border-radius: 20px;
-  background: #fff;
-  cursor: pointer;
-  text-align: center;
+  background: var(--surface);
+  text-align: left;
   box-shadow: 0 9px 28px rgba(31, 56, 89, 0.06);
   transition:
     transform 0.22s,
@@ -393,31 +393,42 @@ h1 {
     box-shadow 0.22s;
 }
 .skill-card:hover {
-  transform: translateY(-5px);
+  transform: translateY(-4px);
   border-color: #bdd4f7;
   box-shadow: 0 15px 34px rgba(37, 99, 235, 0.11);
 }
-.skill-icon {
-  display: grid;
-  width: 54px;
-  height: 54px;
-  place-items: center;
-  margin: 0 auto 15px;
-  border-radius: 16px;
-  background: #eff6ff;
-  color: var(--blue);
-  font-size: 17px;
-  font-weight: 800;
-}
 .skill-card h3 {
-  margin: 0 0 8px;
-  font-size: 17px;
+  margin: 0 0 16px;
+  color: var(--ink);
+  font-size: 18px;
+  letter-spacing: -0.02em;
 }
-.skill-card p {
+.skill-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  padding: 0;
   margin: 0;
-  color: var(--muted);
+  list-style: none;
+}
+.skill-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border: 1px solid #d9e7fa;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: var(--ink);
   font-size: 13px;
-  line-height: 1.55;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.skill-pill-icon {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+  color: var(--blue);
 }
 .education-grid {
   display: grid;
@@ -588,7 +599,10 @@ h1 {
   grid-template-columns: 1fr 1fr;
   gap: 18px;
 }
-.contact-card form .button {
+.contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
   margin-top: 20px;
 }
 .field {
@@ -693,10 +707,17 @@ h1 {
 }
 :root.dark .pricing-badge,
 :root.dark .tag,
-:root.dark .skill-icon,
 :root.dark .education-icon {
   background: rgba(96, 165, 250, 0.16);
   color: #93c5fd;
+}
+:root.dark .skill-card:hover {
+  border-color: #3b5e8f;
+}
+:root.dark .skill-pill {
+  border-color: rgba(96, 165, 250, 0.24);
+  background: rgba(96, 165, 250, 0.12);
+  color: var(--ink);
 }
 :root.dark .button {
   border-color: #2e425f;
@@ -765,7 +786,9 @@ h1 {
   .pricing-card:last-child {
     grid-column: 1 / -1;
   }
-  .skills-grid,
+  .skills-grid {
+    grid-template-columns: 1fr;
+  }
   .education-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
