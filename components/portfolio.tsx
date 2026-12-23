@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
+import emailjs from "@emailjs/browser";
+import Swal from "sweetalert2";
 import { Moon, Sun } from "lucide-react";
 import { LuColumns3, LuLayoutGrid, LuMonitorSmartphone } from "react-icons/lu";
 import {
@@ -25,6 +27,15 @@ gsap.registerPlugin(useGSAP, ScrollTrigger);
 const WHATSAPP_URL =
   "https://wa.me/918708991980?text=" +
   encodeURIComponent("Hi Anshu, I saw your portfolio and want to discuss a website.");
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const swalCustomClass = {
+  popup: "swal-portfolio-popup",
+  title: "swal-portfolio-title",
+  htmlContainer: "swal-portfolio-text",
+  confirmButton: "swal-portfolio-confirm",
+};
 
 const THEME_EVENT = "anshu-theme-change";
 
@@ -148,15 +159,115 @@ export default function Portfolio() {
   }, { scope: pageRef });
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setSending(true); setStatus(""); setStatusError(false);
+    event.preventDefault();
+    if (sending) return;
+
     const form = event.currentTarget;
+    const formData = new FormData(form);
+    const name = typeof formData.get("name") === "string" ? String(formData.get("name")).trim() : "";
+    const email = typeof formData.get("email") === "string" ? String(formData.get("email")).trim() : "";
+    const message = typeof formData.get("message") === "string" ? String(formData.get("message")).trim() : "";
+    const website = typeof formData.get("website") === "string" ? String(formData.get("website")) : "";
+
+    // Silently accept bot submissions that fill the hidden field.
+    if (website) {
+      setStatus("Thanks! Your message has been sent.");
+      setStatusError(false);
+      form.reset();
+      return;
+    }
+
+    if (name.length < 2 || name.length > 80) {
+      setStatus("Please enter a valid name (2–80 characters).");
+      setStatusError(true);
+      return;
+    }
+
+    if (!EMAIL_PATTERN.test(email) || email.length > 254) {
+      setStatus("Please enter a valid email address.");
+      setStatusError(true);
+      return;
+    }
+
+    if (message.length < 10 || message.length > 4000) {
+      setStatus("Please enter a message (at least 10 characters).");
+      setStatusError(true);
+      return;
+    }
+
+    const serviceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
+    const templateId = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
+    const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
+
+    if (!serviceId || !templateId || !publicKey) {
+      setStatus("Email service is not configured yet. Please email me directly instead.");
+      setStatusError(true);
+      return;
+    }
+
+    setSending(true);
+    setStatus("");
+    setStatusError(false);
+
     try {
-      const response = await fetch("/api/contact", { method: "POST", body: JSON.stringify(Object.fromEntries(new FormData(form))), headers: { "Content-Type": "application/json" } });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Message could not be sent.");
-      setStatus("Thanks! Your message has been sent."); form.reset();
-    } catch (error) { setStatus(error instanceof Error ? error.message : "Something went wrong. Please try again."); setStatusError(true); }
-    finally { setSending(false); }
+      await emailjs.send(
+        serviceId,
+        templateId,
+        {
+          user_name: name,
+          user_email: email,
+          user_phone: "",
+          message,
+        },
+        { publicKey },
+      );
+      form.reset();
+      setStatus("");
+      setStatusError(false);
+      await Swal.fire({
+        icon: "success",
+        title: "Message sent!",
+        text: `Thanks, ${name}. Your message has been delivered.`,
+        confirmButtonText: "Done",
+        buttonsStyling: false,
+        customClass: swalCustomClass,
+      });
+    } catch (error) {
+      const errorStatus =
+        typeof error === "object" &&
+        error !== null &&
+        "status" in error &&
+        typeof error.status === "number"
+          ? error.status
+          : undefined;
+      const errorMessage =
+        typeof error === "object" &&
+        error !== null &&
+        "text" in error &&
+        typeof error.text === "string" &&
+        error.text.trim()
+          ? error.text
+          : error instanceof Error
+            ? error.message
+            : "Sorry, your message could not be sent. Please try again later.";
+      console.error(
+        `EmailJS form submission failed${errorStatus !== undefined ? ` (status ${errorStatus})` : ""}: ${errorMessage}`,
+      );
+      const displayMessage =
+        errorStatus !== undefined ? `(${errorStatus}) ${errorMessage}` : errorMessage;
+      setStatus(displayMessage);
+      setStatusError(true);
+      await Swal.fire({
+        icon: "error",
+        title: "Unable to send your message",
+        text: errorMessage,
+        confirmButtonText: "Okay",
+        buttonsStyling: false,
+        customClass: swalCustomClass,
+      });
+    } finally {
+      setSending(false);
+    }
   }
 
   return <main ref={pageRef} className="site-shell">

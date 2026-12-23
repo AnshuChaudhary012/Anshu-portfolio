@@ -688,6 +688,58 @@ h1 {
   display: flex;
   gap: 18px;
 }
+.swal-portfolio-popup {
+  border: 1px solid #e2eaf5;
+  border-radius: 22px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  box-shadow: 0 20px 50px rgba(31, 56, 89, 0.16);
+}
+.swal-portfolio-title {
+  color: var(--ink);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.swal-portfolio-text {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.swal-portfolio-confirm {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 24px;
+  border: 1px solid #2563eb;
+  border-radius: 12px;
+  background: #2563eb;
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+.swal-portfolio-confirm:hover {
+  border-color: #2563eb;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+:root.dark .swal-portfolio-popup {
+  border-color: var(--line);
+  background: var(--surface);
+  box-shadow: 0 22px 56px rgba(0, 0, 0, 0.48);
+}
+:root.dark .swal-portfolio-confirm:hover {
+  border-color: #60a5fa;
+  background: rgba(96, 165, 250, 0.16);
+  color: #93c5fd;
+}
 :root.dark .glass-nav {
   border-color: rgba(45, 65, 92, 0.9);
   background: rgba(15, 26, 43, 0.82);
