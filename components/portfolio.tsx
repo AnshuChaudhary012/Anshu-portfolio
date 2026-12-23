@@ -1,12 +1,36 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
+import { Moon, Sun } from "lucide-react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
+
+const THEME_EVENT = "anshu-theme-change";
+
+function subscribeTheme(callback: () => void) {
+  window.addEventListener("storage", callback);
+  window.addEventListener(THEME_EVENT, callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener(THEME_EVENT, callback);
+  };
+}
+
+function getThemeSnapshot() {
+  try {
+    return window.localStorage.getItem("theme") === "dark";
+  } catch {
+    return false;
+  }
+}
+
+function getThemeServerSnapshot() {
+  return false;
+}
 
 const projects = [
   { title: "Digital Clock", description: "A real-time digital clock showing the time, date, month, weekday, and year, with JavaScript driving the updates.", image: "/project-digital-clock.png", alt: "Digital Clock website preview", tags: ["HTML", "CSS", "JavaScript"], demo: "https://digitalclock120.netlify.app/", repo: "https://github.com/anshuchaudhary012/Digital-Clock" },
@@ -25,6 +49,11 @@ const education = [
   { period: "2025 - 2028", title: "BCA (Bachelor of Computer Applications)", place: "Indira Gandhi National Open University", detail: "Key courses: Web Development, Data Structures, Database Management", icon: "🎓" },
   { period: "2023 - 2025", title: "Pursued B.Tech in Information Technology", place: "JMIT, Haryana", detail: "Completed foundational coursework in programming and computer science principles.", icon: "🏫" },
   { period: "2022 - 2023", title: "12th Grade (Science)", place: "CBSE Board, India", detail: "English, Physics, Chemistry, Maths, and Physical Education", icon: "✓" },
+];
+const pricing = [
+  { title: "Simple Site", price: "₹5,000", description: "A clean, responsive website for an individual, small profile, or landing page.", features: ["Responsive layout", "Up to 3 sections", "Contact details"], highlight: false },
+  { title: "Business Site", price: "₹12,000", description: "A complete website designed to present a business and turn visitors into enquiries.", features: ["Custom responsive design", "Up to 7 sections", "Contact form"], highlight: true },
+  { title: "Custom React or Next.js", price: "₹25,000", description: "A tailored React or Next.js experience built around a specific product or idea.", features: ["Custom components", "Dynamic interactions", "Scalable structure"], highlight: false },
 ];
 function SocialLinks() {
   return <div className="social-row" aria-label="Social links">
@@ -52,7 +81,23 @@ export default function Portfolio() {
   const [sending, setSending] = useState(false);
   const [status, setStatus] = useState("");
   const [statusError, setStatusError] = useState(false);
+  const isDark = useSyncExternalStore(subscribeTheme, getThemeSnapshot, getThemeServerSnapshot);
   const pageRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", isDark);
+  }, [isDark]);
+
+  function toggleTheme() {
+    const next = !isDark;
+    document.documentElement.classList.toggle("dark", next);
+    try {
+      window.localStorage.setItem("theme", next ? "dark" : "light");
+    } catch {
+      // Ignore storage errors in restricted browsing contexts.
+    }
+    window.dispatchEvent(new Event(THEME_EVENT));
+  }
 
   useGSAP(() => {
     // Keep motion gentle and skip it when the visitor requests reduced motion.
@@ -79,8 +124,11 @@ export default function Portfolio() {
   return <main ref={pageRef} className="site-shell">
     <header><nav className="glass-nav" aria-label="Main navigation"><div className="nav-inner">
       <a className="brand" href="#home" onClick={() => setMenuOpen(false)}>Anshu Chaudhary</a>
-      <button className="menu-button" type="button" aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? "×" : "☰"}</button>
-      <div className={`nav-links${menuOpen ? " open" : ""}`}>{[["Home", "#home"], ["Projects", "#projects"], ["Skills", "#skills"], ["Education", "#education"], ["About", "#about"], ["Contact", "#contact"]].map(([label, href]) => <a key={label} href={href} onClick={() => setMenuOpen(false)}>{label}</a>)}</div>
+      <div className="nav-actions">
+        <div className={`nav-links${menuOpen ? " open" : ""}`}>{[["Projects", "#projects"], ["Skills", "#skills"], ["Pricing", "#pricing"], ["About", "#about"], ["Contact", "#contact"]].map(([label, href]) => <a key={label} href={href} onClick={() => setMenuOpen(false)}>{label}</a>)}</div>
+        <button className="theme-toggle" type="button" aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"} onClick={toggleTheme}>{isDark ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}</button>
+        <button className="menu-button" type="button" aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? "×" : "☰"}</button>
+      </div>
     </div></nav></header>
     <div className="container">
       <section className="hero" id="home" aria-labelledby="hero-title"><div>
@@ -93,8 +141,8 @@ export default function Portfolio() {
         <div className="project-grid">{projects.map(project => <article className="project-card" key={project.title}><Image className="project-image" src={project.image} width={640} height={360} alt={project.alt} /><div className="project-content"><h3>{project.title}</h3><p>{project.description}</p><div className="tag-row">{project.tags.map(tag => <span className="tag" key={tag}>{tag}</span>)}</div><div className="project-links"><a href={project.demo} target="_blank" rel="noreferrer">Live demo ↗</a><a href={project.repo} target="_blank" rel="noreferrer">GitHub ↗</a></div></div></article>)}</div>
       </section>
       <section className="section" id="skills" aria-labelledby="skills-title"><div className="section-heading"><h2 id="skills-title">My skills</h2><p>The technologies and principles I’ve been working with recently.</p></div><div className="skills-grid">{skills.map(skill => <article className="skill-card" key={skill.name}><span className="skill-icon" aria-hidden="true">{skill.icon}</span><h3>{skill.name}</h3><p>{skill.detail}</p></article>)}</div></section>
-      <section className="section" id="education" aria-labelledby="education-title"><div className="section-heading"><h2 id="education-title">Education</h2><p>My academic journey.</p></div><div className="education-grid">{education.map(item => <article className="education-card" key={item.title}><span className="education-icon" aria-hidden="true">{item.icon}</span><div><span className="education-period">{item.period}</span><h3>{item.title}</h3><p className="education-place">{item.place}</p><p>{item.detail}</p></div></article>)}</div></section>
-      <section className="section" id="about" aria-labelledby="about-title"><div className="about-panel"><div className="section-heading"><h2 id="about-title">A little about me</h2></div><p>I’m a front-end developer from Hisar, Haryana, focused on modern, responsive interfaces. I enjoy learning React, solving problems, and turning ideas into real web experiences. I’m actively looking for front-end development internships and am open to relocation.</p><div className="about-details"><span>📍 Hisar, Haryana</span><span>✉ anshukohar12@gmail.com</span><span>☎ +91 8708991980</span></div></div></section>
+      <section className="section" id="pricing" aria-labelledby="pricing-title"><div className="section-heading"><h2 id="pricing-title">Pricing</h2><p>Starting points for your next website or web application.</p></div><div className="pricing-grid">{pricing.map(item => <article className={`pricing-card${item.highlight ? " pricing-card-highlight" : ""}`} key={item.title}>{item.highlight && <span className="pricing-badge">Most popular</span>}<h3>{item.title}</h3><p className="pricing-from">From</p><p className="pricing-price">{item.price}</p><p className="pricing-description">{item.description}</p><ul className="pricing-features">{item.features.map(feature => <li key={feature}><span aria-hidden="true">✓</span>{feature}</li>)}</ul><a className="button button-primary pricing-button" href="#contact">Get in touch</a></article>)}</div></section>
+      <section className="section" id="about" aria-labelledby="about-title"><div className="about-panel"><div className="section-heading"><h2 id="about-title">A little about me</h2></div><p>I’m a front-end developer from Hisar, Haryana, focused on modern, responsive interfaces. I enjoy learning React, solving problems, and turning ideas into real web experiences. I’m actively looking for front-end development internships and am open to relocation.</p><div className="about-details"><span>📍 Hisar, Haryana</span><span>✉ anshukohar12@gmail.com</span><span>☎ +91 8708991980</span></div><div className="about-education"><div className="section-heading"><h3 id="education-title">Education</h3><p>My academic journey.</p></div><div className="education-grid">{education.map(item => <article className="education-card" key={item.title}><span className="education-icon" aria-hidden="true">{item.icon}</span><div><span className="education-period">{item.period}</span><h3>{item.title}</h3><p className="education-place">{item.place}</p><p>{item.detail}</p></div></article>)}</div></div></div></section>
       <section className="section" id="contact" aria-labelledby="contact-title"><div className="section-heading"><h2 id="contact-title">Let’s connect</h2><p>Have an opportunity or just want to say hello? Send me a message.</p></div>
         <div className="contact-card"><form onSubmit={handleSubmit}><div className="contact-fields">
           <label className="field">Name<input name="name" type="text" autoComplete="name" required minLength={2} maxLength={80} /></label>

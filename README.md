@@ -1,59 +1,49 @@
 # Anshu Chaudhary — Portfolio
 
-A beginner-friendly personal portfolio built with the Next.js App Router, Tailwind CSS 4, GSAP, and Nodemailer.
+A responsive developer portfolio built with Next.js, React, Tailwind CSS, and GSAP.
 
-## Run it locally
+- **Live site:** https://anshu-portfolio-hazel.vercel.app/
+- **GitHub:** https://github.com/AnshuChaudhary012/Anshu-portfolio
 
-1. Install Node.js 20.9 or later.
-2. Open a terminal in this folder and run `npm install`.
-3. Copy `.env.example` to `.env.local` and fill in the SMTP settings and destination email. Keep `.env.local` private.
-4. Run `npm run dev` (or on Windows PowerShell, `npm.cmd run dev`), then open http://localhost:3000.
+## Features
 
-### Start and stop the dev server cleanly
+- Projects, skills, education, and profile information
+- Responsive navigation and reduced-motion-aware animations
+- Contact form with server-side validation and SMTP email delivery
+- SEO and Open Graph metadata
 
-- **Recommended start (foreground, checks port conflicts first):**
-  ```powershell
-  powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\dev-start.ps1
-  ```
-  *(Optional flags: `-Port 3001` to use a different port, `-Clean` to clear `.next` cache before starting.)*
-- **Stop cleanly:** press **`Ctrl+C`** in the server terminal, **or** run the project-scoped stop script from another terminal:
-  ```powershell
-  powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\dev-stop.ps1
-  ```
-  This script checks process ownership and only terminates this project's `node.exe` process tree on the specified port—it never kills unrelated Node.js, Antigravity, or VS Code processes.
-- **npm script shortcuts:** `npm.cmd run dev:safe`, `npm.cmd run dev:clean`, and `npm.cmd run dev:stop`.
-- **Caching & service workers:** This portfolio does not use a service worker or PWA. In development mode only, `next.config.ts` sends `Cache-Control: no-store, must-revalidate`, and `/sw.js` returns a self-unregistering cleanup script to remove any stale service worker previously registered on `http://localhost:3000/` (for example `localtunes-cache-v1`). In production, `/sw.js` returns `404`.
-- **Reusable Windows 11 workflow:** See [docs/WINDOWS-DEV-WORKFLOW.md](docs/WINDOWS-DEV-WORKFLOW.md).
+## Run locally
 
-The contact form validates fields in the browser and again on the server. The API route uses the SMTP settings in `.env.local`; it does not send mail until those values are configured. The hidden `website` field is a basic spam honeypot.
+Requires Node.js 20.9+ and npm.
 
-## Make it yours
+```powershell
+npm.cmd install
+Copy-Item .env.example .env.local
+npm.cmd run dev
+```
 
-- The verified profile photo and project screenshots are stored in `public/`.
-- Projects, GitHub links, LinkedIn, Instagram, email, skills, and education are set in `components/portfolio.tsx`.
-- Add a real resume PDF as `public/resume.pdf` if one becomes available; the old portfolio did not include a resume.
+Set the SMTP values in `.env.local` to enable contact form delivery. Keep this file private and do not commit it. Open http://localhost:3000.
 
-## Add a dark mode toggle
+For the safer Windows development workflow, run `npm.cmd run dev:safe`. See [the Windows workflow guide](docs/WINDOWS-DEV-WORKFLOW.md) for details.
 
-Tailwind 4 can use a class on the root element to select dark styles. A simple next step is to add a theme button in the navigation, store `dark` or `light` in React state, and toggle the `dark` class on `document.documentElement`. In `app/globals.css`, define dark colors under `:root.dark` (for example, dark navy background, lighter text and a blue accent), then add matching dark styles for the cards and inputs. Read the saved choice from `localStorage` in an effect so it persists between visits. Keep the light theme as the default.
+## Available commands
 
-## Folder guide
+| Command | Description |
+| --- | --- |
+| `npm.cmd run dev` | Start the development server |
+| `npm.cmd run dev:safe` | Start with Windows port and process checks |
+| `npm.cmd run dev:clean` | Clear the Next.js cache and start |
+| `npm.cmd run dev:stop` | Stop this project's development server |
+| `npm.cmd run lint` | Run ESLint |
+| `npm.cmd run build` | Create a production build |
+| `npm.cmd run start` | Start the production build |
 
-- `app/`: the home page, shared layout and styles, plus the contact API route.
-- `components/portfolio.tsx`: navbar, sections, cards, animation and form interactions.
-- `public/`: profile and project artwork plus the resume PDF.
-- `.env.example`: names of the email settings to configure locally and on Vercel.
-- `layout-preview.svg`: the approved page layout preview.
+## Contact form configuration
 
-## Publish with GitHub and Vercel
+Configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, and `CONTACT_TO` in `.env.local` or your deployment environment. `NEXT_PUBLIC_SITE_URL` sets the site's public URL. The form validates submissions on the client and server and includes a basic spam honeypot.
 
-1. Create an empty GitHub repository and copy its remote URL.
-2. From this folder, run `git init`, `git add .`, and `git commit -m "Build portfolio layout"`.
-3. Connect the repository with `git remote add origin <your-repository-url>` and push with `git push -u origin main`.
-4. In Vercel, import that GitHub repository. Vercel detects Next.js and builds the site.
-5. In the Vercel project settings, add `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, and `CONTACT_TO` as environment variables. Add `NEXT_PUBLIC_SITE_URL` with your deployed site URL if you use it. Do not commit `.env.local` or expose SMTP credentials in browser code.
-6. Redeploy after adding or changing environment variables, then try the contact form on the live site.
+## Deploy
 
-## Commit as you go
+Deploy with Vercel by importing the GitHub repository, configuring the environment variables above, and deploying. Set `NEXT_PUBLIC_SITE_URL` to the deployed URL.
 
-Use a small commit after each finished part, for example `Add responsive portfolio sections`, `Add contact form and email route`, `Add motion and metadata`, and `Add setup and deployment guide`.
+Portfolio content and links are in [components/portfolio.tsx](components/portfolio.tsx); shared styles are in [app/globals.css](app/globals.css).
