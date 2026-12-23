@@ -575,6 +575,20 @@ h1 {
 .pricing-button {
   width: 100%;
   margin-top: auto;
+  border-color: #2563eb;
+  background: #2563eb;
+  color: #ffffff;
+  transition:
+    background-color 0.28s ease,
+    border-color 0.28s ease,
+    color 0.28s ease;
+}
+.pricing-button:hover {
+  transform: none;
+  box-shadow: none;
+  border-color: #2563eb;
+  background: #eff6ff;
+  color: #1d4ed8;
 }
 .about-details {
   display: flex;
@@ -728,6 +742,11 @@ h1 {
   border-color: #2563eb;
   background: #2563eb;
   color: #ffffff;
+}
+:root.dark .pricing-button:hover {
+  border-color: #60a5fa;
+  background: rgba(96, 165, 250, 0.16);
+  color: #93c5fd;
 }
 :root.dark .social-row,
 :root.dark .about-panel p,
