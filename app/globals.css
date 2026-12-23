@@ -692,6 +692,14 @@ h1 {
   display: flex;
   gap: 18px;
 }
+.footer-links a {
+  transition: color 0.2s ease;
+}
+.footer-links a:hover {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 .swal-portfolio-popup {
   border: 1px solid #e2eaf5;
   border-radius: 22px;
