@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import emailjs from "@emailjs/browser";
 import Swal from "sweetalert2";
-import { Moon, Sun } from "lucide-react";
+import { ChevronLeft, ChevronRight, Moon, Sun } from "lucide-react";
 import { LuColumns3, LuLayoutGrid, LuMonitorSmartphone } from "react-icons/lu";
 import {
   SiCss,
@@ -64,6 +64,9 @@ const projects = [
   { title: "Digital Clock", description: "A real-time digital clock showing the time, date, month, weekday, and year, with JavaScript driving the updates.", image: "/project-digital-clock.png", alt: "Digital Clock website preview", tags: ["HTML", "CSS", "JavaScript"], demo: "https://digitalclock120.netlify.app/", repo: "https://github.com/anshuchaudhary012/Digital-Clock" },
   { title: "Portfolio Site", description: "A personal portfolio with light and dark modes, responsive layouts, subtle motion, and interactive navigation.", image: "/project-portfolio.png", alt: "Anshu's portfolio website preview", tags: ["HTML", "CSS", "JavaScript"], demo: "https://anshuchaudharyportfolio.netlify.app/", repo: "https://github.com/anshuchaudhary012/Portfolio_website" },
   { title: "Cafe Delight", description: "A responsive café website with a menu, table booking, opening hours, and light/dark mode.", image: "/project-cafe-delight.png", alt: "Cafe Delight website preview", tags: ["React", "Tailwind", "Responsive"], demo: "https://cafecafedelight.netlify.app/", repo: "https://github.com/AnshuChaudhary012/Cafe-Delight" },
+  { title: "Herbert", description: "A responsive German immigration and visa guidance website with visa topics, document and interview preparation, pricing plans, FAQ, and official resources.", image: "/project-herbert.png", alt: "Herbert website preview", tags: ["React", "Tailwind", "Vite"], demo: "https://herbert-black.vercel.app", repo: "https://github.com/AnshuChaudhary012/Herbert" },
+  { title: "Noble Mind", description: "A responsive landing page for Noble Mind IT showcasing its mission, vision, services, key strengths, and contact information.", image: "/project-noble-mind.png", alt: "Noble Mind website preview", tags: ["HTML", "Tailwind", "JavaScript"], demo: "https://noble-mind-seven.vercel.app", repo: "https://github.com/AnshuChaudhary012/Noble-Mind" },
+  { title: "VPN", description: "A responsive LaslesVPN landing page featuring service highlights, pricing plans, a global network section, and customer testimonials.", image: "/project-vpn.png", alt: "LaslesVPN landing page preview", tags: ["HTML", "CSS", "Tailwind"], demo: "https://vpn-peach.vercel.app", repo: "https://github.com/AnshuChaudhary012/VPN" },
 ];
 const skillGroups = [
   {
@@ -130,12 +133,61 @@ export default function Portfolio() {
   const [sending, setSending] = useState(false);
   const [status, setStatus] = useState("");
   const [statusError, setStatusError] = useState(false);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [canScrollPrev, setCanScrollPrev] = useState(false);
+  const [canScrollNext, setCanScrollNext] = useState(true);
+  const [pageCount, setPageCount] = useState(Math.max(1, projects.length - 2));
   const isDark = useSyncExternalStore(subscribeTheme, getThemeSnapshot, getThemeServerSnapshot);
   const pageRef = useRef<HTMLElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", isDark);
   }, [isDark]);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+
+    function getStep() {
+      const firstCard = track?.querySelector<HTMLElement>(".project-card");
+      if (!firstCard || !track) return 1;
+      const gap = parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap || "0") || 0;
+      return firstCard.offsetWidth + gap;
+    }
+
+    function updateCarouselState() {
+      if (!track) return;
+      const step = getStep();
+      const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+      const stops = Math.max(1, Math.round(maxScroll / step) + 1);
+      const idx = Math.min(stops - 1, Math.max(0, Math.round(track.scrollLeft / step)));
+      setPageCount(stops);
+      setActiveSlide(idx);
+      setCanScrollPrev(track.scrollLeft > 4);
+      setCanScrollNext(track.scrollLeft < maxScroll - 4);
+    }
+
+    const rafId = window.requestAnimationFrame(updateCarouselState);
+    track.addEventListener("scroll", updateCarouselState, { passive: true });
+    window.addEventListener("resize", updateCarouselState);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      track.removeEventListener("scroll", updateCarouselState);
+      window.removeEventListener("resize", updateCarouselState);
+    };
+  }, []);
+
+  function scrollToSlide(index: number) {
+    const track = trackRef.current;
+    if (!track) return;
+    const firstCard = track.querySelector<HTMLElement>(".project-card");
+    if (!firstCard) return;
+    const gap = parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap || "0") || 0;
+    const step = firstCard.offsetWidth + gap;
+    const clamped = Math.max(0, Math.min(pageCount - 1, index));
+    track.scrollTo({ left: clamped * step, behavior: "smooth" });
+  }
 
   function toggleTheme() {
     const next = !isDark;
@@ -287,7 +339,14 @@ export default function Portfolio() {
         <SocialLinks />
       </div><div className="portrait-wrap"><Image className="portrait" src="/profile-photo.png" width={320} height={320} priority alt="Anshu Chaudhary standing outdoors" /></div></section>
       <section className="section" id="projects" aria-labelledby="projects-title"><div className="section-heading"><h2 id="projects-title">Selected projects</h2><p>A few things I’ve been learning and building.</p></div>
-        <div className="project-grid">{projects.map(project => <article className="project-card" key={project.title}><Image className="project-image" src={project.image} width={640} height={360} alt={project.alt} /><div className="project-content"><h3>{project.title}</h3><p>{project.description}</p><div className="tag-row">{project.tags.map(tag => <span className="tag" key={tag}>{tag}</span>)}</div><div className="project-links"><a href={project.demo} target="_blank" rel="noreferrer">Live demo ↗</a><a href={project.repo} target="_blank" rel="noreferrer">GitHub ↗</a></div></div></article>)}</div>
+        <div className="projects-carousel" role="region" aria-roledescription="carousel" aria-label="Selected projects">
+          <div className="project-grid" ref={trackRef}>{projects.map(project => <article className="project-card" key={project.title}><Image className="project-image" src={project.image} width={640} height={360} alt={project.alt} /><div className="project-content"><h3>{project.title}</h3><p>{project.description}</p><div className="tag-row">{project.tags.map(tag => <span className="tag" key={tag}>{tag}</span>)}</div><div className="project-links"><a href={project.demo} target="_blank" rel="noreferrer">Live demo ↗</a><a href={project.repo} target="_blank" rel="noreferrer">GitHub ↗</a></div></div></article>)}</div>
+          <div className="carousel-controls">
+            <button className="carousel-button" type="button" aria-label="Previous project" disabled={!canScrollPrev} onClick={() => scrollToSlide(activeSlide - 1)}><ChevronLeft size={18} aria-hidden="true" /></button>
+            <div className="carousel-dots" role="tablist" aria-label="Project slides">{Array.from({ length: pageCount }, (_, i) => <button key={i} type="button" role="tab" aria-selected={activeSlide === i} aria-label={`Go to slide ${i + 1}`} className={`carousel-dot${activeSlide === i ? " active" : ""}`} onClick={() => scrollToSlide(i)} />)}</div>
+            <button className="carousel-button" type="button" aria-label="Next project" disabled={!canScrollNext} onClick={() => scrollToSlide(activeSlide + 1)}><ChevronRight size={18} aria-hidden="true" /></button>
+          </div>
+        </div>
       </section>
       <section className="section" id="skills" aria-labelledby="skills-title"><div className="section-heading"><h2 id="skills-title">My skills</h2><p>The technologies and principles I’ve been working with recently.</p></div><div className="skills-grid">{skillGroups.map(group => <article className="skill-card" key={group.title}><h3>{group.title}</h3><ul className="skill-pills">{group.items.map(({ name, icon: Icon }) => <li className="skill-pill" key={name}><Icon className="skill-pill-icon" aria-hidden="true" /><span>{name}</span></li>)}</ul></article>)}</div></section>
       <section className="section" id="pricing" aria-labelledby="pricing-title"><div className="section-heading"><h2 id="pricing-title">Pricing</h2><p>Starting points for your next website or web application.</p></div><div className="pricing-grid">{pricing.map(item => <article className={`pricing-card${item.highlight ? " pricing-card-highlight" : ""}`} key={item.title}>{item.highlight && <span className="pricing-badge">Most popular</span>}<h3>{item.title}</h3><p className="pricing-from">From</p><p className="pricing-price">{item.price}</p><p className="pricing-description">{item.description}</p><ul className="pricing-features">{item.features.map(feature => <li key={feature}><span aria-hidden="true">✓</span>{feature}</li>)}</ul><a className="button button-primary pricing-button" href="#contact">Get in touch</a></article>)}</div></section>
